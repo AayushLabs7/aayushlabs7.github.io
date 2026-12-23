@@ -1,0 +1,466 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#090d1b">
+<title>AayushLabs7 | Quiz Challenge</title>
+
+<style>
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: Arial, sans-serif;
+  background: #090d1b;
+  color: #fff;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+header {
+  padding: 22px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #242b40;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: #8b9cff;
+}
+
+.logo span { color: white; }
+
+.tag {
+  font-size: 12px;
+  color: #aab3ca;
+  border: 1px solid #343d58;
+  padding: 7px 12px;
+  border-radius: 20px;
+}
+
+main {
+  width: 100%;
+  max-width: 650px;
+  margin: auto;
+  padding: 35px 20px;
+  flex: 1;
+}
+
+.card {
+  background: #141b2e;
+  border: 1px solid #29334e;
+  border-radius: 22px;
+  padding: 28px;
+  box-shadow: 0 15px 50px #0005;
+}
+
+.badge {
+  color: #9daaff;
+  font-size: 12px;
+  font-weight: bold;
+  letter-spacing: 2px;
+  margin-bottom: 15px;
+}
+
+h1 {
+  font-size: 32px;
+  line-height: 1.2;
+  margin-bottom: 12px;
+}
+
+.subtitle {
+  color: #aab3ca;
+  line-height: 1.6;
+  margin-bottom: 25px;
+}
+
+.info {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 25px;
+}
+
+.info span {
+  background: #202a43;
+  padding: 10px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  color: #c6cde0;
+}
+
+button {
+  font: inherit;
+  cursor: pointer;
+}
+
+.primary {
+  width: 100%;
+  border: none;
+  padding: 15px;
+  border-radius: 12px;
+  background: linear-gradient(110deg,#647cff,#a16bff);
+  color: white;
+  font-weight: bold;
+  font-size: 16px;
+  transition: .2s;
+}
+
+.primary:active { transform: scale(.98); }
+
+.topline {
+  display: flex;
+  justify-content: space-between;
+  color: #aeb8d0;
+  font-size: 13px;
+  margin-bottom: 13px;
+}
+
+.track {
+  height: 7px;
+  background: #29334e;
+  border-radius: 20px;
+  overflow: hidden;
+  margin-bottom: 28px;
+}
+
+.progress {
+  height: 100%;
+  width: 0%;
+  background: linear-gradient(90deg,#647cff,#b06aff);
+  transition: width .3s;
+}
+
+.question {
+  font-size: 22px;
+  line-height: 1.4;
+  margin-bottom: 22px;
+}
+
+.options {
+  display: grid;
+  gap: 12px;
+}
+
+.option {
+  text-align: left;
+  padding: 15px;
+  background: #202a43;
+  border: 1px solid #35415e;
+  border-radius: 12px;
+  color: white;
+  transition: .2s;
+}
+
+.option:hover:not(:disabled) {
+  border-color: #899aff;
+  background: #293654;
+}
+
+.option.correct {
+  border-color: #32d69b;
+  background: #123b35;
+}
+
+.option.wrong {
+  border-color: #ff6b7b;
+  background: #46202d;
+}
+
+.option:disabled { cursor: default; }
+
+.feedback {
+  display: none;
+  padding: 13px;
+  margin-top: 18px;
+  border-radius: 10px;
+  line-height: 1.5;
+  background: #202a43;
+  color: #cbd5ee;
+  font-size: 14px;
+}
+
+.next {
+  margin-top: 20px;
+  display: none;
+}
+
+.result {
+  text-align: center;
+}
+
+.score-circle {
+  width: 125px;
+  height: 125px;
+  border: 5px solid #899aff;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  margin: 25px auto;
+  font-size: 35px;
+  font-weight: bold;
+}
+
+.result p {
+  color: #b7c1d9;
+  line-height: 1.7;
+  margin-bottom: 20px;
+}
+
+footer {
+  text-align: center;
+  padding: 22px;
+  color: #78849e;
+  font-size: 12px;
+}
+
+footer strong { color: #9baaff; }
+
+@media(max-width:480px) {
+  header { padding: 18px 5%; }
+  .logo { font-size: 19px; }
+  main { padding: 25px 15px; }
+  .card { padding: 22px 18px; }
+  h1 { font-size: 27px; }
+  .question { font-size: 20px; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">Aayush<span>Labs7.</span></div>
+  <div class="tag">QUIZ CHALLENGE</div>
+</header>
+
+<main>
+  <section class="card" id="startScreen">
+    <div class="badge">WELCOME TO AAYUSHLABS7</div>
+    <h1>Challenge Your Knowledge.</h1>
+    <p class="subtitle">
+      Five questions. Four choices. One chance to prove
+      what you know. Are you ready?
+    </p>
+
+    <div class="info">
+      <span>📝 5 Questions</span>
+      <span>⏱️ No Time Limit</span>
+      <span>🏆 Instant Results</span>
+    </div>
+
+    <button class="primary" onclick="startQuiz()">
+      Start Quiz →
+    </button>
+  </section>
+
+  <section class="card" id="quizScreen" hidden>
+    <div class="topline">
+      <span id="questionNumber">QUESTION 1 OF 5</span>
+      <span id="scoreLabel">Score: 0</span>
+    </div>
+
+    <div class="track">
+      <div class="progress" id="progress"></div>
+    </div>
+
+    <h2 class="question" id="question"></h2>
+    <div class="options" id="options"></div>
+    <div class="feedback" id="feedback"></div>
+
+    <button class="primary next" id="nextButton"
+      onclick="nextQuestion()">
+      Next Question →
+    </button>
+  </section>
+
+  <section class="card result" id="resultScreen" hidden>
+    <div class="badge">QUIZ COMPLETED</div>
+    <h1 id="resultTitle">Amazing Work!</h1>
+
+    <div class="score-circle" id="finalScore">0/5</div>
+
+    <p id="resultMessage"></p>
+
+    <button class="primary" onclick="restartQuiz()">
+      ↻ Play Again
+    </button>
+  </section>
+</main>
+
+<footer>
+  Made with ❤️ by <strong>AayushLabs7</strong>
+  <br><br>
+  © 2026 AayushLabs7. All rights reserved.
+</footer>
+
+<script>
+const questions = [
+  {
+    q: "Which language is used to structure a web page?",
+    options: ["Python", "HTML", "C++", "Java"],
+    answer: 1,
+    explanation: "HTML defines the structure and content of web pages."
+  },
+  {
+    q: "What does CSS stand for?",
+    options: [
+      "Computer Style System",
+      "Creative Style Software",
+      "Cascading Style Sheets",
+      "Colorful Style Sheets"
+    ],
+    answer: 2,
+    explanation: "CSS stands for Cascading Style Sheets. It styles web pages."
+  },
+  {
+    q: "Which planet is known as the Red Planet?",
+    options: ["Venus", "Jupiter", "Mars", "Saturn"],
+    answer: 2,
+    explanation: "Mars is called the Red Planet because of iron oxide on its surface."
+  },
+  {
+    q: "How many sides does a hexagon have?",
+    options: ["Five", "Six", "Seven", "Eight"],
+    answer: 1,
+    explanation: "A hexagon is a polygon with six sides."
+  },
+  {
+    q: "Which company developed the Android operating system originally?",
+    options: ["Apple", "Microsoft", "Google", "Android Inc."],
+    answer: 3,
+    explanation: "Android was originally developed by Android Inc., which Google acquired in 2005."
+  }
+];
+
+let current = 0;
+let score = 0;
+let answered = false;
+
+const $ = id => document.getElementById(id);
+
+function showScreen(id) {
+  ["startScreen","quizScreen","resultScreen"].forEach(screen => {
+    $(screen).hidden = screen !== id;
+  });
+}
+
+function startQuiz() {
+  current = 0;
+  score = 0;
+  showScreen("quizScreen");
+  renderQuestion();
+}
+
+function renderQuestion() {
+  answered = false;
+
+  const q = questions[current];
+
+  $("questionNumber").textContent =
+    `QUESTION ${current + 1} OF ${questions.length}`;
+
+  $("scoreLabel").textContent = `Score: ${score}`;
+  $("progress").style.width =
+    `${(current / questions.length) * 100}%`;
+
+  $("question").textContent = q.q;
+  $("options").innerHTML = "";
+  $("feedback").style.display = "none";
+  $("nextButton").style.display = "none";
+
+  q.options.forEach((option, index) => {
+    const btn = document.createElement("button");
+    btn.className = "option";
+    btn.textContent = `${String.fromCharCode(65 + index)}. ${option}`;
+    btn.onclick = () => selectAnswer(index);
+    $("options").appendChild(btn);
+  });
+}
+
+function selectAnswer(selected) {
+  if (answered) return;
+  answered = true;
+
+  const q = questions[current];
+  const buttons = $("options").children;
+
+  Array.from(buttons).forEach((btn, index) => {
+    btn.disabled = true;
+
+    if (index === q.answer) btn.classList.add("correct");
+    if (index === selected && selected !== q.answer) {
+      btn.classList.add("wrong");
+    }
+  });
+
+  const correct = selected === q.answer;
+
+  if (correct) score++;
+
+  $("scoreLabel").textContent = `Score: ${score}`;
+
+  $("feedback").textContent =
+    (correct ? "✓ Correct! " : "✕ Not quite. ") + q.explanation;
+
+  $("feedback").style.display = "block";
+
+  $("nextButton").style.display = "block";
+  $("nextButton").textContent =
+    current === questions.length - 1
+      ? "See My Results →"
+      : "Next Question →";
+}
+
+function nextQuestion() {
+  if (!answered) return;
+
+  current++;
+
+  if (current < questions.length) {
+    renderQuestion();
+  } else {
+    showResult();
+  }
+}
+
+function showResult() {
+  showScreen("resultScreen");
+
+  $("progress").style.width = "100%";
+  $("finalScore").textContent = `${score}/5`;
+
+  let title, message;
+
+  if (score === 5) {
+    title = "Perfect Score! 🏆";
+    message = "Outstanding! You answered every question correctly.";
+  } else if (score >= 3) {
+    title = "Great Job! 🎉";
+    message = "Nice work! Keep learning and improving.";
+  } else {
+    title = "Keep Practicing! 💪";
+    message = "Every attempt makes you better. Try again!";
+  }
+
+  $("resultTitle").textContent = title;
+  $("resultMessage").textContent =
+    `${message} Your final score is ${score} out of 5.`;
+}
+
+function restartQuiz() {
+  startQuiz();
+}
+</script>
+
+</body>
+</html>
