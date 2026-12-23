@@ -49,11 +49,9 @@ h2{text-align:center;margin:8px 0}
 }
 .option:hover:not(:disabled){background:#36558a}
 .option:disabled{cursor:not-allowed}
-.option.correct{background:#1f6b4a;border:2px solid #4fd69a}
-.option.wrong{background:#6b2a2a;border:2px solid #ff7b7b}
+.option.selected{background:#31517f;border:2px solid #75b7ff}
 .message{color:#a9cfff;text-align:center;min-height:24px;margin:16px 0 0;font-weight:bold}
-.message.good{color:#4fd69a}
-.message.bad{color:#ff8c8c}
+.message.bad{color:#ffcf70}
 .hint{color:#6f83a8;font-size:12px;text-align:center;margin-top:8px}
 .mainbtn{
  width:100%;padding:14px;border:0;border-radius:12px;
@@ -71,6 +69,8 @@ h2{text-align:center;margin:8px 0}
 .stat span{font-size:12px;color:#aab9d5}
 .review{background:#263657;border-radius:12px;padding:12px 15px;margin-top:16px;font-size:14px;line-height:1.7;color:#c5d2e8}
 .review h3{margin:0 0 6px;color:#7db8ff;font-size:15px}
+.review .item{padding:8px 0;border-bottom:1px solid #344665}
+.review .item:last-child{border-bottom:0}
 .review .ok{color:#4fd69a}
 .review .no{color:#ff8c8c}
 footer{text-align:center;color:#8495b4;font-size:12px;margin-top:25px}
@@ -253,7 +253,7 @@ document.addEventListener("keydown", e => {
 });
 
 function show(section){
- ["welcome","home","game","result"].forEach(id=>$(id).classList.add("hidden"));
+ ["welcome","home","game","result"].forEach(id => $(id).classList.add("hidden"));
  $(section).classList.remove("hidden");
 }
 
@@ -417,13 +417,8 @@ function renderQuestion(){
  }, 1000);
 }
 
-function markOptions(chosenIndex, correctIndex){
- const buttons = $("options").children;
- [...buttons].forEach((btn, i) => {
-  btn.disabled = true;
-  if(i === correctIndex) btn.classList.add("correct");
-  else if(i === chosenIndex) btn.classList.add("wrong");
- });
+function disableOptions(){
+ [...$("options").children].forEach(btn => btn.disabled = true);
 }
 
 function selectAnswer(index, btn){
@@ -442,16 +437,12 @@ function selectAnswer(index, btn){
   isCorrect
  });
 
- markOptions(index, correctIndex);
+ btn.classList.add("selected");
+ disableOptions();
 
  const msg = $("message");
- if(isCorrect){
-  msg.textContent = "✅ Correct! Well done.";
-  msg.className = "message good";
- }else{
-  msg.textContent = `❌ Incorrect. The answer is ${questions[current][1][correctIndex]}.`;
-  msg.className = "message bad";
- }
+ msg.textContent = "🔒 Answer locked! Next question coming up...";
+ msg.className = "message";
 
  autoNextTimer = setTimeout(nextQuestion, DELAY_AFTER_ANSWER);
 }
@@ -459,6 +450,7 @@ function selectAnswer(index, btn){
 function handleTimeout(){
  locked = true;
  const correctIndex = questions[current][2];
+
  answers.push({
   question: questions[current][0],
   correct: questions[current][1][correctIndex],
@@ -466,11 +458,11 @@ function handleTimeout(){
   isCorrect: false
  });
 
- markOptions(-1, correctIndex);
+ disableOptions();
  $("timer").textContent = "⏱ 0s";
 
  const msg = $("message");
- msg.textContent = `⏰ Time's up! The answer is ${questions[current][1][correctIndex]}.`;
+ msg.textContent = "⏰ Time's up! Moving on...";
  msg.className = "message bad";
 
  autoNextTimer = setTimeout(nextQuestion, DELAY_AFTER_TIMEOUT);
@@ -514,9 +506,16 @@ function showResult(){
  $("resultTitle").textContent = title;
  $("resultText").textContent = `You completed the ${category} quiz. ${message}`;
 
- $("review").innerHTML = "<h3>📋 Answer Review</h3>" + answers.map((a, i) =>
-  `<div class="${a.isCorrect ? 'ok' : 'no'}">${i + 1}. ${a.isCorrect ? '✓' : '✗'} ${escapeHTML(a.question)}${a.isCorrect ? '' : ` <em>(Answer: ${escapeHTML(a.correct)})</em>`}</div>`
- ).join("");
+ $("review").innerHTML = "<h3>📋 Answer Review</h3>" + answers.map((a, i) => {
+  const yourAnswer = a.chosen === null ? "<em>No answer (time up)</em>" : escapeHTML(a.chosen);
+  const verdict = a.isCorrect
+   ? `<span class="ok">✓ Correct</span>`
+   : `<span class="no">✗ Incorrect</span> · Correct answer: <strong>${escapeHTML(a.correct)}</strong>`;
+  return `<div class="item">
+   <strong>${i + 1}. ${escapeHTML(a.question)}</strong><br>
+   Your answer: ${yourAnswer} · ${verdict}
+  </div>`;
+ }).join("");
 }
 
 function retryGame(){
