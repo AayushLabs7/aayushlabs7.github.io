@@ -1,10 +1,9 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>QuizPlaybyAayush</title>
+<title>QuizPlay by Aayush</title>
 <style>
 *{box-sizing:border-box}
 body{
@@ -20,8 +19,9 @@ body{
 }
 header{text-align:center;margin-bottom:25px}
 .logo{font-size:27px;font-weight:bold;color:#7db8ff}
-header p{color:#aab9d5;font-size:14px}
-h2{text-align:center;margin-top:8px}
+header p{color:#aab9d5;font-size:14px;margin:6px 0 0}
+h2{text-align:center;margin:8px 0}
+.subtitle{text-align:center;color:#aab9d5;font-size:14px;margin:0 0 16px}
 .categories{display:grid;grid-template-columns:1fr 1fr;gap:12px}
 .category{
  background:#263657;color:white;border:1px solid #405579;
@@ -34,22 +34,27 @@ h2{text-align:center;margin-top:8px}
 .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
 .timer{
  background:#293b60;padding:10px 15px;border-radius:12px;
- font-weight:bold;color:#ffcf70
+ font-weight:bold;color:#ffcf70;min-width:80px;text-align:center
 }
 .timer.danger{color:#ff7373}
 .progress{height:7px;background:#344665;border-radius:10px;margin:20px 0;overflow:hidden}
 .bar{height:100%;background:#65a9ff;width:20%;transition:.3s}
-.question{font-size:20px;line-height:1.5;margin:20px 0}
+.qnum{color:#9fb4d8;font-size:14px;margin:0}
+.question{font-size:20px;line-height:1.5;margin:14px 0 20px}
 .options{display:grid;gap:11px}
 .option{
  background:#263657;border:1px solid #405579;color:white;
  padding:14px;text-align:left;border-radius:11px;
- font-size:15px;cursor:pointer
+ font-size:15px;cursor:pointer;transition:background .2s,border-color .2s
 }
 .option:hover:not(:disabled){background:#36558a}
-.option:disabled{cursor:not-allowed;opacity:.8}
-.option.selected{border:2px solid #75b7ff;background:#31517f}
-.message{color:#a9cfff;text-align:center;min-height:22px;margin:15px 0}
+.option:disabled{cursor:not-allowed}
+.option.correct{background:#1f6b4a;border:2px solid #4fd69a}
+.option.wrong{background:#6b2a2a;border:2px solid #ff7b7b}
+.message{color:#a9cfff;text-align:center;min-height:24px;margin:16px 0 0;font-weight:bold}
+.message.good{color:#4fd69a}
+.message.bad{color:#ff8c8c}
+.hint{color:#6f83a8;font-size:12px;text-align:center;margin-top:8px}
 .mainbtn{
  width:100%;padding:14px;border:0;border-radius:12px;
  background:#438df0;color:white;font-weight:bold;
@@ -57,20 +62,31 @@ h2{text-align:center;margin-top:8px}
 }
 .mainbtn:hover{background:#3278d8}
 .secondary{background:#34496c}
-.score{text-align:center;font-size:45px;font-weight:bold;color:#7db8ff;margin:20px}
+.secondary:hover{background:#405a85}
+.score{text-align:center;font-size:45px;font-weight:bold;color:#7db8ff;margin:20px 0 10px}
 .resultText{text-align:center;color:#c5d2e8;line-height:1.6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:20px 0}
+.stat{background:#263657;border:1px solid #405579;border-radius:12px;padding:12px 6px;text-align:center}
+.stat strong{display:block;font-size:20px;color:#7db8ff}
+.stat span{font-size:12px;color:#aab9d5}
+.review{background:#263657;border-radius:12px;padding:12px 15px;margin-top:16px;font-size:14px;line-height:1.7;color:#c5d2e8}
+.review h3{margin:0 0 6px;color:#7db8ff;font-size:15px}
+.review .ok{color:#4fd69a}
+.review .no{color:#ff8c8c}
 footer{text-align:center;color:#8495b4;font-size:12px;margin-top:25px}
 .nameInput{
  width:100%;padding:15px;border-radius:12px;
  border:1px solid #52698d;background:#263657;
  color:white;font-size:16px;margin:12px 0;outline:none
 }
+.nameInput:focus{border-color:#75b7ff}
 .history{
  background:#263657;padding:15px;border-radius:12px;
  margin-top:18px;color:#c5d2e8;font-size:14px;line-height:1.8
 }
-.history h3{color:#7db8ff;margin-top:0}
-@media(max-width:380px){.container{padding:18px}.category{font-size:14px}}
+.history h3{color:#7db8ff;margin:0 0 6px}
+.best{color:#ffcf70;font-size:13px;margin-top:8px}
+@media(max-width:380px){.container{padding:18px}.category{font-size:14px}.stats{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -83,19 +99,19 @@ footer{text-align:center;color:#8495b4;font-size:12px;margin-top:25px}
 
 <section id="welcome">
  <h2>Welcome to QuizPlay! 👋</h2>
- <p style="text-align:center;color:#aab9d5">Enter your nickname to start your challenge.</p>
- <input class="nameInput" id="nameInput" type="text"
- maxlength="25" placeholder="Enter your nickname">
+ <p class="subtitle">Enter your nickname to start your challenge.</p>
+ <input class="nameInput" id="nameInput" type="text" maxlength="25" placeholder="Enter your nickname">
  <button class="mainbtn" onclick="saveName()">Continue →</button>
 </section>
 
 <section id="home" class="hidden">
  <h2 id="welcomeTitle">Choose Your Topic</h2>
- <p style="text-align:center;color:#aab9d5">Select a category to begin your 5-question challenge.</p>
+ <p class="subtitle">Select a category to begin your 5-question challenge.</p>
  <div class="categories" id="categories"></div>
  <div class="history">
   <h3>🏅 Your Quiz History</h3>
   <div id="historyList">No quiz attempts yet.</div>
+  <div class="best" id="bestList"></div>
  </div>
  <button class="mainbtn secondary" onclick="changeName()">Change Name</button>
 </section>
@@ -106,11 +122,11 @@ footer{text-align:center;color:#8495b4;font-size:12px;margin-top:25px}
   <div class="timer" id="timer">⏱ 10s</div>
  </div>
  <div class="progress"><div class="bar" id="bar"></div></div>
- <p id="questionNumber" style="color:#9fb4d8">Question 1 of 5</p>
+ <p class="qnum" id="questionNumber">Question 1 of 5</p>
  <div class="question" id="question"></div>
  <div class="options" id="options"></div>
  <div class="message" id="message">Choose one answer. It will be locked.</div>
- <button class="mainbtn hidden" id="nextBtn" onclick="nextQuestion()">Next Question →</button>
+ <div class="hint">Tip: press 1, 2, 3 or 4 to answer quickly</div>
 </section>
 
 <section id="result" class="hidden">
@@ -118,12 +134,18 @@ footer{text-align:center;color:#8495b4;font-size:12px;margin-top:25px}
  <div class="score" id="score">0/5</div>
  <h2 id="resultTitle">Good effort!</h2>
  <p class="resultText" id="resultText"></p>
+ <div class="stats">
+  <div class="stat"><strong id="statAccuracy">0%</strong><span>Accuracy</span></div>
+  <div class="stat"><strong id="statTime">0s</strong><span>Total time</span></div>
+  <div class="stat"><strong id="statBest">0/5</strong><span>Best score</span></div>
+ </div>
+ <div class="review" id="review"></div>
  <button class="mainbtn" onclick="retryGame()">Retry Same Questions</button>
  <button class="mainbtn secondary" onclick="newGame()">New Game – Different Questions</button>
  <button class="mainbtn secondary" onclick="goHome()">Choose Another Topic</button>
 </section>
 
-<footer>© 2026 QuizPlaybyAayush | Keep Learning!</footer>
+<footer>© 2026 QuizPlay by Aayush | Keep Learning!</footer>
 </div>
 
 <script>
@@ -198,17 +220,37 @@ const icons = {
  "Nepal GK":"🇳🇵"
 };
 
+const QUESTIONS_PER_QUIZ = 5;
+const TIME_PER_QUESTION = 10;
+const DELAY_AFTER_ANSWER = 1200;
+const DELAY_AFTER_TIMEOUT = 1500;
+
 let playerName = localStorage.getItem("quizPlayerName") || "";
 let category = "";
 let questions = [];
 let current = 0;
 let score = 0;
 let locked = false;
-let timeLeft = 10;
+let timeLeft = TIME_PER_QUESTION;
 let timerInterval = null;
+let autoNextTimer = null;
+let startedAt = 0;
+let answers = [];
 let previousIds = {};
 
 const $ = id => document.getElementById(id);
+
+document.addEventListener("keydown", e => {
+ if(e.key === "Enter" && !$("welcome").classList.contains("hidden")){
+  saveName();
+  return;
+ }
+ if(!$("game").classList.contains("hidden") && !locked && ["1","2","3","4"].includes(e.key)){
+  const index = Number(e.key) - 1;
+  const btn = $("options").children[index];
+  if(btn) selectAnswer(index, btn);
+ }
+});
 
 function show(section){
  ["welcome","home","game","result"].forEach(id=>$(id).classList.add("hidden"));
@@ -222,7 +264,7 @@ function saveName(){
   return;
  }
  playerName = name;
- localStorage.setItem("quizPlayerName",playerName);
+ localStorage.setItem("quizPlayerName", playerName);
  showHome();
 }
 
@@ -230,73 +272,106 @@ function showHome(){
  $("welcomeTitle").textContent = `Welcome, ${playerName}! 👋`;
  show("home");
  displayHistory();
+ displayBest();
 }
 
 function changeName(){
  $("nameInput").value = playerName;
  show("welcome");
+ $("nameInput").focus();
+}
+
+function getHistory(){
+ return JSON.parse(localStorage.getItem("quizHistory") || "[]");
+}
+
+function getBest(){
+ return JSON.parse(localStorage.getItem("quizBest") || "{}");
 }
 
 function displayHistory(){
- const history = JSON.parse(localStorage.getItem("quizHistory") || "[]");
+ const history = getHistory();
  const list = $("historyList");
- if(history.length===0){
+ if(history.length === 0){
   list.textContent = "No quiz attempts yet.";
   return;
  }
- list.innerHTML = history.slice(-10).reverse().map(item=>
-  `<div>• ${escapeHTML(item.category)}: <strong>${item.score}/5</strong> — ${escapeHTML(item.date)}</div>`
+ list.innerHTML = history.slice(-10).reverse().map(item =>
+  `<div>• ${escapeHTML(item.category)}: <strong>${item.score}/${QUESTIONS_PER_QUIZ}</strong> (${item.percent}%) — ${escapeHTML(item.date)}</div>`
  ).join("");
 }
 
+function displayBest(){
+ const best = getBest();
+ const entries = Object.entries(best);
+ $("bestList").innerHTML = entries.length
+  ? "⭐ Best scores: " + entries.map(([name, s]) => `${escapeHTML(name)} ${s}/${QUESTIONS_PER_QUIZ}`).join(" · ")
+  : "";
+}
+
 function escapeHTML(value){
- return String(value).replace(/[&<>"']/g,char=>({
+ return String(value).replace(/[&<>"']/g, char => ({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[char]));
 }
 
-function saveResult(){
- const history = JSON.parse(localStorage.getItem("quizHistory") || "[]");
+function saveResult(percent){
+ const history = getHistory();
  history.push({
-  category:category,
-  score:score,
-  date:new Date().toLocaleDateString()
+  category,
+  score,
+  percent,
+  date: new Date().toLocaleDateString()
  });
- localStorage.setItem("quizHistory",JSON.stringify(history));
+ localStorage.setItem("quizHistory", JSON.stringify(history));
+
+ const best = getBest();
+ if(best[category] === undefined || score > best[category]){
+  best[category] = score;
+  localStorage.setItem("quizBest", JSON.stringify(best));
+ }
 }
 
 function shuffle(arr){
- const copy=[...arr];
- for(let i=copy.length-1;i>0;i--){
-  const j=Math.floor(Math.random()*(i+1));
-  [copy[i],copy[j]]=[copy[j],copy[i]];
+ const copy = [...arr];
+ for(let i = copy.length - 1; i > 0; i--){
+  const j = Math.floor(Math.random() * (i + 1));
+  [copy[i], copy[j]] = [copy[j], copy[i]];
  }
  return copy;
 }
 
 function loadCategories(){
  $("categories").innerHTML = "";
- Object.keys(quizData).forEach(name=>{
+ Object.keys(quizData).forEach(name => {
   const btn = document.createElement("button");
   btn.className = "category";
   btn.innerHTML = `<span>${icons[name]}</span>${name}`;
-  btn.onclick = ()=>startGame(name,false);
+  btn.onclick = () => startGame(name, false);
   $("categories").appendChild(btn);
  });
 }
 
+function clearTimers(){
+ clearInterval(timerInterval);
+ clearTimeout(autoNextTimer);
+}
+
 function startGame(name, sameQuestions){
+ clearTimers();
  category = name;
  current = 0;
  score = 0;
+ answers = [];
+ startedAt = Date.now();
 
  if(!sameQuestions){
-  const all = quizData[name].map((q,i)=>({q,id:i}));
-  let available = all.filter(item=>!((previousIds[name]||[]).includes(item.id)));
-  if(available.length<5) available = all;
-  const chosen = shuffle(available).slice(0,5);
-  questions = chosen.map(item=>item.q);
-  previousIds[name] = chosen.map(item=>item.id);
+  const all = quizData[name].map((q, i) => ({ q, id: i }));
+  let available = all.filter(item => !((previousIds[name] || []).includes(item.id)));
+  if(available.length < QUESTIONS_PER_QUIZ) available = all;
+  const chosen = shuffle(available).slice(0, QUESTIONS_PER_QUIZ);
+  questions = chosen.map(item => item.q);
+  previousIds[name] = chosen.map(item => item.id);
  }
 
  show("game");
@@ -305,59 +380,105 @@ function startGame(name, sameQuestions){
 }
 
 function renderQuestion(){
+ clearTimers();
  locked = false;
- timeLeft = 10;
- $("timer").textContent = "⏱ 10s";
- $("timer").classList.remove("danger");
- $("questionNumber").textContent = `Question ${current+1} of 5`;
- $("bar").style.width = `${(current+1)*20}%`;
- $("question").textContent = questions[current][0];
- $("options").innerHTML = "";
- $("message").textContent = "Choose one answer. It will be locked.";
- $("nextBtn").classList.add("hidden");
- $("nextBtn").textContent = current===4?"See My Result →":"Next Question →";
+ timeLeft = TIME_PER_QUESTION;
 
- questions[current][1].forEach((answer,i)=>{
+ const timer = $("timer");
+ timer.textContent = `⏱ ${TIME_PER_QUESTION}s`;
+ timer.classList.remove("danger");
+
+ $("questionNumber").textContent = `Question ${current + 1} of ${QUESTIONS_PER_QUIZ}`;
+ $("bar").style.width = `${((current + 1) / QUESTIONS_PER_QUIZ) * 100}%`;
+ $("question").textContent = questions[current][0];
+
+ const msg = $("message");
+ msg.textContent = "Choose one answer. It will be locked.";
+ msg.className = "message";
+
+ const optionsBox = $("options");
+ optionsBox.innerHTML = "";
+ questions[current][1].forEach((answer, i) => {
   const btn = document.createElement("button");
   btn.className = "option";
-  btn.textContent = `${String.fromCharCode(65+i)}. ${answer}`;
-  btn.onclick = ()=>selectAnswer(i,btn);
-  $("options").appendChild(btn);
+  btn.textContent = `${String.fromCharCode(65 + i)}. ${answer}`;
+  btn.onclick = () => selectAnswer(i, btn);
+  optionsBox.appendChild(btn);
  });
 
- clearInterval(timerInterval);
- timerInterval = setInterval(()=>{
+ timerInterval = setInterval(() => {
   timeLeft--;
-  $("timer").textContent = `⏱ ${timeLeft}s`;
-  if(timeLeft<=3) $("timer").classList.add("danger");
-  if(timeLeft<=0){
+  timer.textContent = `⏱ ${timeLeft}s`;
+  if(timeLeft <= 3) timer.classList.add("danger");
+  if(timeLeft <= 0){
    clearInterval(timerInterval);
-   locked = true;
-   $("message").textContent = "⏰ Time is up! Answer not selected.";
-   disableOptions();
-   $("nextBtn").classList.remove("hidden");
+   handleTimeout();
   }
- },1000);
+ }, 1000);
 }
 
-function disableOptions(){
- document.querySelectorAll(".option").forEach(btn=>btn.disabled=true);
+function markOptions(chosenIndex, correctIndex){
+ const buttons = $("options").children;
+ [...buttons].forEach((btn, i) => {
+  btn.disabled = true;
+  if(i === correctIndex) btn.classList.add("correct");
+  else if(i === chosenIndex) btn.classList.add("wrong");
+ });
 }
 
-function selectAnswer(index,btn){
+function selectAnswer(index, btn){
  if(locked) return;
  locked = true;
  clearInterval(timerInterval);
- if(index===questions[current][2]) score++;
- btn.classList.add("selected");
- disableOptions();
- $("message").textContent = "🔒 Answer locked! You cannot change it.";
- $("nextBtn").classList.remove("hidden");
+
+ const correctIndex = questions[current][2];
+ const isCorrect = index === correctIndex;
+ if(isCorrect) score++;
+
+ answers.push({
+  question: questions[current][0],
+  correct: questions[current][1][correctIndex],
+  chosen: questions[current][1][index],
+  isCorrect
+ });
+
+ markOptions(index, correctIndex);
+
+ const msg = $("message");
+ if(isCorrect){
+  msg.textContent = "✅ Correct! Well done.";
+  msg.className = "message good";
+ }else{
+  msg.textContent = `❌ Incorrect. The answer is ${questions[current][1][correctIndex]}.`;
+  msg.className = "message bad";
+ }
+
+ autoNextTimer = setTimeout(nextQuestion, DELAY_AFTER_ANSWER);
+}
+
+function handleTimeout(){
+ locked = true;
+ const correctIndex = questions[current][2];
+ answers.push({
+  question: questions[current][0],
+  correct: questions[current][1][correctIndex],
+  chosen: null,
+  isCorrect: false
+ });
+
+ markOptions(-1, correctIndex);
+ $("timer").textContent = "⏱ 0s";
+
+ const msg = $("message");
+ msg.textContent = `⏰ Time's up! The answer is ${questions[current][1][correctIndex]}.`;
+ msg.className = "message bad";
+
+ autoNextTimer = setTimeout(nextQuestion, DELAY_AFTER_TIMEOUT);
 }
 
 function nextQuestion(){
- clearInterval(timerInterval);
- if(current<4){
+ clearTimers();
+ if(current < QUESTIONS_PER_QUIZ - 1){
   current++;
   renderQuestion();
  }else{
@@ -366,37 +487,48 @@ function nextQuestion(){
 }
 
 function showResult(){
- clearInterval(timerInterval);
- saveResult();
+ clearTimers();
+ const percent = Math.round((score / QUESTIONS_PER_QUIZ) * 100);
+ const totalSeconds = Math.round((Date.now() - startedAt) / 1000);
+
+ saveResult(percent);
  show("result");
+
  $("resultWelcome").textContent = `Well done, ${playerName}! 🎉`;
- $("score").textContent = `${score}/5`;
+ $("score").textContent = `${score}/${QUESTIONS_PER_QUIZ}`;
+ $("statAccuracy").textContent = `${percent}%`;
+ $("statTime").textContent = `${totalSeconds}s`;
+ $("statBest").textContent = `${getBest()[category]}/${QUESTIONS_PER_QUIZ}`;
 
  let title, message;
- if(score===5){
-  title="Perfect Score! 🏆";
-  message="Amazing! You answered every question correctly.";
- }else if(score>=3){
-  title="Great Job! 🌟";
-  message="Good work! Keep practising to improve your score.";
+ if(score === QUESTIONS_PER_QUIZ){
+  title = "Perfect Score! 🏆";
+  message = "Amazing! You answered every question correctly.";
+ }else if(score >= 3){
+  title = "Great Job! 🌟";
+  message = "Good work! Keep practising to improve your score.";
  }else{
-  title="Keep Learning! 💪";
-  message="Every attempt makes you better. Try again!";
+  title = "Keep Learning! 💪";
+  message = "Every attempt makes you better. Try again!";
  }
  $("resultTitle").textContent = title;
  $("resultText").textContent = `You completed the ${category} quiz. ${message}`;
+
+ $("review").innerHTML = "<h3>📋 Answer Review</h3>" + answers.map((a, i) =>
+  `<div class="${a.isCorrect ? 'ok' : 'no'}">${i + 1}. ${a.isCorrect ? '✓' : '✗'} ${escapeHTML(a.question)}${a.isCorrect ? '' : ` <em>(Answer: ${escapeHTML(a.correct)})</em>`}</div>`
+ ).join("");
 }
 
 function retryGame(){
- startGame(category,true);
+ startGame(category, true);
 }
 
 function newGame(){
- startGame(category,false);
+ startGame(category, false);
 }
 
 function goHome(){
- clearInterval(timerInterval);
+ clearTimers();
  showHome();
 }
 
